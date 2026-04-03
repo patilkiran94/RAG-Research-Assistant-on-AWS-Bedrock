@@ -1,0 +1,92 @@
+{
+  "BedrockKnowledgeBaseRole": {
+    "description": "Attach to Bedrock Knowledge Base service role",
+    "trust_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Principal": {
+            "Service": "bedrock.amazonaws.com"
+          },
+          "Action": "sts:AssumeRole",
+          "Condition": {
+            "StringEquals": {
+              "aws:SourceAccount": "YOUR_ACCOUNT_ID"
+            }
+          }
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "S3Access",
+          "Effect": "Allow",
+          "Action": ["s3:GetObject", "s3:ListBucket"],
+          "Resource": [
+            "arn:aws:s3:::YOUR_BUCKET_NAME",
+            "arn:aws:s3:::YOUR_BUCKET_NAME/*"
+          ]
+        },
+        {
+          "Sid": "TitanEmbeddings",
+          "Effect": "Allow",
+          "Action": ["bedrock:InvokeModel"],
+          "Resource": "arn:aws:bedrock:us-east-1::foundation-model/amazon.titan-embed-text-v1"
+        },
+        {
+          "Sid": "OpenSearchAccess",
+          "Effect": "Allow",
+          "Action": ["aoss:APIAccessAll"],
+          "Resource": "*"
+        }
+      ]
+    }
+  },
+
+  "LambdaBedrockRole": {
+    "description": "Attach to Lambda function for Bedrock access",
+    "trust_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Effect": "Allow",
+          "Principal": {
+            "Service": "lambda.amazonaws.com"
+          },
+          "Action": "sts:AssumeRole"
+        }
+      ]
+    },
+    "permissions_policy": {
+      "Version": "2012-10-17",
+      "Statement": [
+        {
+          "Sid": "BedrockRAG",
+          "Effect": "Allow",
+          "Action": [
+            "bedrock:RetrieveAndGenerate",
+            "bedrock:Retrieve",
+            "bedrock:InvokeModel"
+          ],
+          "Resource": "*"
+        },
+        {
+          "Sid": "CloudWatchLogs",
+          "Effect": "Allow",
+          "Action": [
+            "logs:CreateLogGroup",
+            "logs:CreateLogStream",
+            "logs:PutLogEvents"
+          ],
+          "Resource": "arn:aws:logs:*:*:*"
+        }
+      ]
+    },
+    "managed_policies": [
+      "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+    ]
+  }
+}

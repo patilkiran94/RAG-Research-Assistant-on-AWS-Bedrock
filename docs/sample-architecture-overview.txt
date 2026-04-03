@@ -1,0 +1,47 @@
+AWS Bedrock RAG Architecture Overview
+======================================
+Document Type: Technical Reference
+Version: 1.0
+Date: 2024
+
+INTRODUCTION
+------------
+Amazon Bedrock Knowledge Bases provide a fully managed Retrieval-Augmented Generation (RAG) 
+capability. This document describes the architecture, components, and best practices.
+
+KEY COMPONENTS
+--------------
+1. Data Sources: S3 buckets containing PDFs, text files, Word documents, HTML, CSV
+2. Embedding Model: Amazon Titan Embeddings G1 - converts text chunks to vector representations
+3. Vector Store: OpenSearch Serverless - stores and retrieves vectors by semantic similarity
+4. Foundation Model: Claude 3 Sonnet/Haiku - generates answers from retrieved context
+5. Knowledge Base: Orchestrates the full RAG pipeline
+
+CHUNKING STRATEGIES
+-------------------
+- Fixed Size: Split documents into equal-sized chunks (recommended: 512 tokens, 20% overlap)
+- Hierarchical: Parent-child chunks for multi-level retrieval
+- Semantic: Split by meaning/topic boundaries
+
+BEST PRACTICES
+--------------
+- Use descriptive filenames (model uses filenames as metadata)
+- Keep chunk size between 256-1024 tokens for optimal retrieval
+- Re-sync knowledge base after adding/updating documents
+- Monitor ingestion job statistics for failed documents
+- Use Claude 3 Haiku for lower cost, Claude 3 Sonnet for higher quality
+
+COST OPTIMIZATION
+-----------------
+- Titan Embeddings: $0.0001 per 1K tokens (one-time indexing cost)
+- OpenSearch Serverless: ~$0.24/hour per OCU minimum
+- Claude 3 Haiku: $0.25/1M input tokens (cheapest option)
+- Claude 3 Sonnet: $3/1M input tokens (balanced option)
+
+SECURITY RECOMMENDATIONS
+------------------------
+- Use IAM roles with least privilege (no wildcard Resource where possible)
+- Enable S3 server-side encryption (SSE-S3 or SSE-KMS)
+- Block all public S3 bucket access
+- Use VPC endpoints for private communication in production
+- Enable CloudTrail for audit logging of Bedrock API calls
